@@ -652,13 +652,13 @@ export default function TireSimulatorPage() {
             {!isCurrentCustom ? (
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className={labelClasses}>Ancho</label>
+                  <label className={labelClasses}>Ancho (mm)</label>
                   <select 
                     value={currentWidth} 
                     className={selectClasses} 
                     onChange={(e) => setCurrentWidth(parseInt(e.target.value))}
                   >
-                    {WIDTH_PRESETS.map(w => <option key={w} value={w}>{w} mm</option>)}
+                    {WIDTH_PRESETS.map(w => <option key={w} value={w}>{w}</option>)}
                   </select>
                 </div>
                 <div>
@@ -740,13 +740,13 @@ export default function TireSimulatorPage() {
             {!isNewCustom ? (
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className={labelClasses}>Ancho</label>
+                  <label className={labelClasses}>Ancho (mm)</label>
                   <select 
                     value={newWidth} 
                     className={selectClasses} 
                     onChange={(e) => setNewWidth(parseInt(e.target.value))}
                   >
-                    {WIDTH_PRESETS.map(w => <option key={w} value={w}>{w} mm</option>)}
+                    {WIDTH_PRESETS.map(w => <option key={w} value={w}>{w}</option>)}
                   </select>
                 </div>
                 <div>

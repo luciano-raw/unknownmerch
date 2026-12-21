@@ -46,14 +46,19 @@ export function MapPicker({ latitude, longitude, onChange, radius = 4000, color 
 
   return (
     <div className="w-full h-80 rounded-xl overflow-hidden border border-border shadow-inner relative z-0">
+      <style jsx global>{`
+        .leaflet-tile-pane {
+          filter: grayscale(100%) invert(92%) contrast(1.06) brightness(0.88);
+        }
+      `}</style>
       <MapContainer
         center={center}
         zoom={12}
         className="w-full h-full"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <ClickHandler onChange={onChange} />
         {latitude !== null && longitude !== null && (

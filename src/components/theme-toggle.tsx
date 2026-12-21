@@ -12,7 +12,7 @@ export function ThemeToggle() {
   React.useEffect(() => setMounted(true), [])
 
   if (!mounted) {
-    return <div className="w-9 h-9" />
+    return <div className="w-11 h-11" aria-hidden="true" />
   }
 
   const toggleTheme = () => {
@@ -20,24 +20,28 @@ export function ThemeToggle() {
     setTheme(currentIsDark ? "light" : "dark")
   }
 
-  const isDarkAnimation = document.documentElement.classList.contains("dark") || theme === "dark"
+  const isDark =
+    typeof document !== "undefined"
+      ? document.documentElement.classList.contains("dark") || theme === "dark"
+      : theme === "dark"
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="relative p-2 rounded-full bg-secondary text-secondary-foreground hover:bg-secondary/80 outline-none overflow-hidden transition-colors flex items-center justify-center w-9 h-9"
-      aria-label="Toggle theme"
+      className="relative h-11 w-11 border border-border bg-secondary/50 text-foreground hover:bg-secondary outline-none overflow-hidden transition-colors flex items-center justify-center"
+      aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={isDarkAnimation ? "dark" : "light"}
-          initial={{ y: -30, opacity: 0, scale: 0.5 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 30, opacity: 0, scale: 0.5 }}
-          transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
-          className="absolute inset-0 flex items-center justify-center"
+          key={isDark ? "dark" : "light"}
+          initial={{ y: -16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 16, opacity: 0 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="flex items-center justify-center"
         >
-          {isDarkAnimation ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          {isDark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
         </motion.div>
       </AnimatePresence>
     </button>

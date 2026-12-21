@@ -18,51 +18,61 @@ const TABS = [
 export function FeaturedProducts({ products }: FeaturedProductsProps) {
   const [activeTab, setActiveTab] = useState("all")
 
-  const filteredProducts = activeTab === "all"
-    ? products
-    : products.filter(p => p.category === activeTab)
+  const filteredProducts =
+    activeTab === "all" ? products : products.filter((p) => p.category === activeTab)
 
   return (
-    <div className="space-y-10">
-      {/* Tabs list */}
-      <div className="flex flex-wrap justify-center gap-1 md:gap-2 border-b border-border pb-4 max-w-lg mx-auto">
+    <div className="space-y-8">
+      {/* Category Filter Bar — wraps cleanly on all mobile widths */}
+      <div
+        role="tablist"
+        aria-label="Filtrar productos por categoría"
+        className="flex flex-wrap justify-center gap-2 border-b border-border pb-4"
+      >
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id
           return (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className="relative px-4 py-2 text-xs font-mono tracking-widest uppercase transition-colors duration-300 focus:outline-none select-none"
+              className="relative min-h-[44px] px-4 py-2 font-mono text-xs uppercase tracking-widest transition-colors select-none border border-border"
             >
-              <span className={`relative z-10 ${isActive ? "text-primary-foreground font-bold" : "text-muted-foreground hover:text-foreground"}`}>
-                {tab.label}
-              </span>
               {isActive && (
                 <motion.div
-                  layoutId="activeTabIndicator"
+                  layoutId="activeDropTab"
                   className="absolute inset-0 bg-primary"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
+              <span
+                className={`relative z-10 ${
+                  isActive ? "text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </span>
             </button>
           )
         })}
       </div>
 
-      {/* Grid with animation */}
-      <motion.div 
-        layout 
-        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8"
+      {/* Product Grid */}
+      <motion.div
+        layout
+        className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6"
       >
         <AnimatePresence mode="popLayout">
           {filteredProducts.map((product) => (
             <motion.div
               key={product.id}
               layout
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
               <ProductCard product={product} />
             </motion.div>
@@ -71,31 +81,25 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
       </motion.div>
 
       {filteredProducts.length === 0 && (
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="w-full flex justify-center py-4"
-        >
+        <div className="border border-border bg-card p-8 sm:p-12 text-center max-w-xl mx-auto">
           {activeTab === "apparel" ? (
-            <div className="text-center py-12 md:py-16 bg-card/40 border border-border/80 rounded-2xl md:rounded-3xl max-w-xl w-full px-6 shadow-sm">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest mb-4 animate-pulse">
-                Muy Pronto
+            <>
+              <span className="inline-block px-3 py-1 border border-border font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-4">
+                Próximo Drop
               </span>
-              <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tight mb-3">
+              <h3 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight mb-2">
                 Colección Apparel
-              </h2>
-              <p className="text-xs md:text-sm text-muted-foreground leading-relaxed max-w-md mx-auto font-mono lowercase">
-                streetwear exclusivo y prendas oficiales de unknown club disponibles próximamente para todo público.
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Streetwear exclusivo y prendas oficiales de Unknown Club disponibles próximamente.
               </p>
-            </div>
+            </>
           ) : (
-            <div className="py-16 text-center bg-secondary/10 rounded-xl w-full">
-              <p className="text-muted-foreground font-mono text-xs md:text-sm">
-                No hay lanzamientos recientes en esta categoría.
-              </p>
-            </div>
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              No hay lanzamientos activos en esta categoría.
+            </p>
           )}
-        </motion.div>
+        </div>
       )}
     </div>
   )

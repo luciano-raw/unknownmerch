@@ -1,39 +1,54 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider } from "@/components/motion-provider";
 import { Header } from "@/components/header";
-// import { ChatWidget } from "@/components/chat-widget";
+import { Footer } from "@/components/footer";
 import { DiscountProvider } from "@/components/discount-provider";
 import { OrganizationSchema } from "@/components/json-ld";
 import { Suspense } from "react";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-}
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#080808" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.unknownclub.store"),
   title: {
-    default: "Unknown Club | Tienda de Merch Minimalista para Autos & Tuning",
-    template: "%s | Unknown Club"
+    default: "Unknown Club | Stance Culture & Streetwear",
+    template: "%s | Unknown Club",
   },
-  description: "Colección exclusiva de ropa y accesorios para amantes del tuning y stance. Poleras, polerones, stickers, llaveros y herramientas de cálculo de suspensión, offset y llantas en Chile.",
+  description:
+    "Colección exclusiva de ropa y accesorios para amantes del tuning y stance. Poleras, polerones, stickers, llaveros y herramientas de cálculo de suspensión, offset y llantas en Chile.",
   keywords: [
     "unknown club",
     "stance chile",
@@ -48,7 +63,7 @@ export const metadata: Metadata = {
     "linares",
     "tienda de accesorios stance",
     "accesorios para vehiculos",
-    "stance"
+    "stance",
   ],
   authors: [{ name: "Unknown Club" }],
   creator: "Unknown Club",
@@ -59,8 +74,8 @@ export const metadata: Metadata = {
     telephone: true,
   },
   openGraph: {
-    title: "Unknown Club | Minimalist Merch Store",
-    description: "Exclusive minimalist merch from Unknown Club. Pure black and white aesthetics.",
+    title: "Unknown Club | Stance Culture & Streetwear",
+    description: "Exclusive minimalist merch & stance culture from Unknown Club.",
     url: "https://www.unknownclub.store",
     siteName: "Unknown Club",
     locale: "es_CL",
@@ -68,8 +83,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Unknown Club | Minimalist Merch Store",
-    description: "Exclusive minimalist merch from Unknown Club. Pure black and white aesthetics.",
+    title: "Unknown Club | Stance Culture & Streetwear",
+    description: "Exclusive minimalist merch & stance culture from Unknown Club.",
   },
   robots: {
     index: true,
@@ -77,9 +92,9 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   alternates: {
@@ -96,18 +111,21 @@ export default async function RootLayout({
   const discount = (user?.publicMetadata?.discount as number) || 0;
 
   return (
-    <html lang="es" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${inter.variable} ${ibmPlexMono.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
                 var theme = localStorage.getItem('theme');
-                var isSysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (theme === 'dark' || (!theme && isSysDark)) {
-                  document.documentElement.classList.add('dark');
-                } else {
+                if (theme === 'light') {
                   document.documentElement.classList.remove('dark');
+                } else {
+                  document.documentElement.classList.add('dark');
                 }
               } catch (e) {}
             `,
@@ -117,14 +135,16 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col antialiased" suppressHydrationWarning>
         <ClerkProvider>
           <ThemeProvider>
-            <DiscountProvider discount={discount} />
-            <Suspense fallback={null}>
-              <AnalyticsTracker />
-            </Suspense>
-            <Header />
-            {children}
-            <OrganizationSchema />
-            {/* <ChatWidget /> */}
+            <MotionProvider>
+              <DiscountProvider discount={discount} />
+              <Suspense fallback={null}>
+                <AnalyticsTracker />
+              </Suspense>
+              <Header />
+              <div className="flex-1 flex flex-col">{children}</div>
+              <Footer />
+              <OrganizationSchema />
+            </MotionProvider>
           </ThemeProvider>
         </ClerkProvider>
       </body>

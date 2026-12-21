@@ -78,6 +78,9 @@ export default function PublicMap({ profiles, mapAreaColor = "#f59e0b" }: Public
     >
       {/* Custom Styles to Override Leaflet Default Popups for Premium Dark Aesthetic */}
       <style jsx global>{`
+        .leaflet-tile-pane {
+          filter: grayscale(100%) invert(92%) contrast(1.06) brightness(0.88);
+        }
         .leaflet-popup-content-wrapper {
           background: #111113 !important;
           color: #f4f4f5 !important;
@@ -134,8 +137,8 @@ export default function PublicMap({ profiles, mapAreaColor = "#f59e0b" }: Public
         <AutoCenter profiles={profiles} />
 
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
         {profiles.map((profile) => (

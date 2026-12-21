@@ -1,20 +1,34 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
-export function ProductGallery({ 
-  images, 
+export function ProductGallery({
+  images,
+  productName = "Producto Unknown Club",
   imageFit = "contain",
-  alignments = []
-}: { 
+  alignments = [],
+}: {
   images: string[]
+  productName?: string
   imageFit?: string
   alignments?: any[]
 }) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [position, setPosition] = useState({ x: 50, y: 50 })
   const [isZooming, setIsZooming] = useState(false)
+  const touchStartX = useRef<number | null>(null)
+
+  const safeImages = images && images.length > 0 ? images : ["/placeholder.png"]
+
+  const goPrev = () => {
+    setCurrentIndex((prev) => (prev === 0 ? safeImages.length - 1 : prev - 1))
+  }
+
+  const goNext = () => {
+    setCurrentIndex((prev) => (prev === safeImages.length - 1 ? 0 : prev + 1))
+  }
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
@@ -23,79 +37,137 @@ export function ProductGallery({
     setPosition({ x, y })
   }
 
-  // Fallback para productos sin imagen válida
-  const safeImages = images && images.length > 0 ? images : ["/placeholder.jpg"]
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || safeImages.length <= 1) return
+    const diff = touchStartX.current - e.changedTouches[0].clientX
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) goNext()
+      else goPrev()
+    }
+    touchStartX.current = null
+  }
 
   const align = alignments && alignments[currentIndex]
-  const bgSize = align ? `${align.zoom}%` : (imageFit === "cover" ? "cover" : "contain")
-  const bgPosition = align ? `${align.x}% ${align.y}%` : "center"
+  const objectPosition = align ? `${align.x}% ${align.y}%` : "center"
+  const baseScale = align?.zoom ? align.zoom / 100 : 1
 
   return (
-    <div className="flex flex-col gap-4 h-[500px] w-full">
-      {/* Featured Main Image */}
-      <div 
-        className={`flex-1 w-full relative bg-zinc-900 rounded-2xl overflow-hidden border-none select-none ${isZooming ? 'cursor-zoom-in' : 'cursor-crosshair'} touch-none`}
+    <div className="flex flex-col gap-3 w-full">
+      {/* Main Image Frame */}
+      <div
+        className={`relative aspect-square w-full bg-[#121212] border border-border overflow-hidden select-none ${
+          isZooming ? "md:cursor-zoom-in" : "md:cursor-crosshair"
+        }`}
         onMouseEnter={() => setIsZooming(true)}
         onMouseLeave={() => setIsZooming(false)}
         onMouseMove={handleMouseMove}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
         onContextMenu={(e) => e.preventDefault()}
         onDragStart={(e) => e.preventDefault()}
       >
         <AnimatePresence mode="wait">
-          <motion.div
+          <motion.img
             key={currentIndex}
+            src={safeImages[currentIndex]}
+            alt={`${productName} - imagen ${currentIndex + 1}`}
             initial={{ opacity: 0 }}
-            animate={{ 
-              opacity: 1, 
-              scale: isZooming ? 1.8 : 1 
+            animate={{
+              opacity: 1,
+              scale: isZooming ? baseScale * 1.75 : baseScale,
             }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-no-repeat transition-transform ease-out will-change-transform"
-            style={{ 
-              backgroundImage: `url(${safeImages[currentIndex]})`,
-              backgroundSize: bgSize,
-              backgroundPosition: bgPosition,
-              transformOrigin: isZooming ? `${position.x}% ${position.y}%` : "center center"
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className={`w-full h-full ${
+              imageFit === "cover" ? "object-cover" : "object-contain p-4"
+            }`}
+            style={{
+              objectPosition,
+              transformOrigin: isZooming ? `${position.x}% ${position.y}%` : "center center",
             }}
           />
         </AnimatePresence>
 
-        {/* Anti-Theft Watermark Overlay */}
-        <div 
-          className="absolute inset-0 pointer-events-none z-10 opacity-[0.05]" 
-          style={{ backgroundImage: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" transform="rotate(-25)"><text x="0" y="150" font-family="sans-serif" font-size="28" fill="white" font-weight="900">UNKNOWN CLUB</text></svg>')`, backgroundRepeat: 'repeat' }} 
+        {/* Subtle Watermark */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none z-10 opacity-[0.04]"
+          style={{
+            backgroundImage: `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" transform="rotate(-25)"><text x="0" y="150" font-family="sans-serif" font-size="24" fill="white" font-weight="900">UNKNOWN CLUB</text></svg>')`,
+            backgroundRepeat: "repeat",
+          }}
         />
+
+        {/* Swipe / Arrow Controls for multi-image */}
+        {safeImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Imagen anterior"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 flex items-center justify-center bg-background/85 border border-border text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Siguiente imagen"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 flex items-center justify-center bg-background/85 border border-border text-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-background/80 border border-border px-2.5 py-1">
+              {safeImages.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setCurrentIndex(idx)}
+                  aria-label={`Ver imagen ${idx + 1}`}
+                  className={`h-2 transition-all ${
+                    idx === currentIndex ? "w-5 bg-foreground" : "w-2 bg-muted-foreground/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Thumbnails */}
       {safeImages.length > 1 && (
-        <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-thin">
-          {safeImages.map((image, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentIndex(index)}
-              className={`relative w-24 h-24 shrink-0 rounded-xl overflow-hidden border-2 transition-colors bg-zinc-900 ${
-                index === currentIndex ? "border-primary opacity-100" : "border-transparent opacity-60 hover:opacity-100"
-              }`}
-            >
-              {(() => {
-                const thumbAlign = alignments && alignments[index]
-                const thumbBgSize = thumbAlign ? `${thumbAlign.zoom}%` : (imageFit === "cover" ? "cover" : "contain")
-                const thumbBgPosition = thumbAlign ? `${thumbAlign.x}% ${thumbAlign.y}%` : "center"
-                return (
-                  <div
-                    className="absolute inset-0 bg-no-repeat"
-                    style={{ 
-                      backgroundImage: `url(${image})`,
-                      backgroundSize: thumbBgSize,
-                      backgroundPosition: thumbBgPosition
-                    }}
-                  />
-                )
-              })()}
-            </button>
-          ))}
+        <div className="flex gap-2.5 overflow-x-auto pb-1">
+          {safeImages.map((image, index) => {
+            const thumbAlign = alignments && alignments[index]
+            const thumbObjPos = thumbAlign ? `${thumbAlign.x}% ${thumbAlign.y}%` : "center"
+            return (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setCurrentIndex(index)}
+                aria-label={`Seleccionar vista ${index + 1}`}
+                className={`relative w-20 h-20 shrink-0 border transition-colors bg-[#121212] overflow-hidden ${
+                  index === currentIndex
+                    ? "border-foreground opacity-100"
+                    : "border-border opacity-55 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={image}
+                  alt={`${productName} miniatura ${index + 1}`}
+                  className={`w-full h-full ${
+                    imageFit === "cover" ? "object-cover" : "object-contain p-1"
+                  }`}
+                  style={{ objectPosition: thumbObjPos }}
+                />
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

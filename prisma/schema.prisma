@@ -114,3 +114,19 @@ model MapProfile {
   updatedAt DateTime @updatedAt
 }
 
+model AiGeneration {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  lastRunAt DateTime @default(now())
+}
+
+model TunedImage {
+  id          String   @id @default(cuid())
+  userId      String
+  userEmail   String?
+  imageUrl    String
+  style       String
+  prompt      String
+  createdAt   DateTime @default(now())
+}
+

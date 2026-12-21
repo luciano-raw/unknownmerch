@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { Search } from "lucide-react"
+import { Search, ArrowRight } from "lucide-react"
 
 export function SearchBar() {
   const [query, setQuery] = useState("")
@@ -11,29 +11,32 @@ export function SearchBar() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (query.trim()) {
-      router.push(`/search?q=${encodeURIComponent(query)}`)
+      router.push(`/search?q=${encodeURIComponent(query.trim())}`)
     }
   }
 
   return (
-    <form onSubmit={handleSearch} className="w-full max-w-xl mx-auto mt-8 relative z-20">
-      <div className="relative flex items-center w-full h-14 rounded-full border-2 border-primary/20 bg-background/95 backdrop-blur overflow-hidden shadow-lg transition-all focus-within:shadow-xl focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-        <div className="grid place-items-center h-full w-14 text-primary">
-          <Search className="h-5 w-5" />
+    <form onSubmit={handleSearch} className="w-full max-w-xl mx-auto">
+      <div className="relative flex items-center w-full min-h-[48px] border border-border bg-card/90 transition-colors focus-within:border-foreground">
+        <div className="grid place-items-center h-12 w-12 shrink-0 text-muted-foreground">
+          <Search className="h-4 w-4" aria-hidden="true" />
         </div>
         <input
-          type="text"
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar stickers, poleras, accesorios..."
-          className="h-full w-full outline-none bg-transparent text-base pr-4 text-foreground placeholder:text-muted-foreground"
+          placeholder="Buscar drops, stickers, poleras..."
+          aria-label="Buscar productos"
+          className="h-12 w-full outline-none bg-transparent text-sm sm:text-base pr-2 text-foreground placeholder:text-muted-foreground"
         />
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           disabled={!query.trim()}
-          className="h-full px-8 bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Ejecutar búsqueda"
+          className="h-12 px-4 sm:px-6 bg-primary text-primary-foreground font-mono text-xs uppercase tracking-widest font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5 shrink-0"
         >
-          Buscar
+          <span className="hidden sm:inline">Buscar</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </div>
     </form>

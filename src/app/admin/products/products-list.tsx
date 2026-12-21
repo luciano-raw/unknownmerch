@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { deleteProduct } from "@/actions/products"
-import { Trash2, Pencil, AlertTriangle } from "lucide-react"
+import { Trash2, Pencil, AlertTriangle, Plus } from "lucide-react"
 import Link from "next/link"
 
 interface Product {
@@ -87,8 +87,9 @@ export default function ProductsList({ initialProducts }: ProductsListProps) {
         <div className="grid lg:grid-cols-3 gap-6 md:gap-8">
           <div className="lg:col-span-1 border rounded-xl bg-card p-5 md:p-6 shadow-sm h-fit">
             <h2 className="text-lg md:text-xl font-bold mb-4">Crear Nuevo Producto</h2>
-            <Link href="/admin/products/new" className="block w-full py-3 bg-primary text-primary-foreground text-center rounded-lg font-bold hover:bg-primary/90 transition-colors shadow-lg active:scale-95 transition-transform duration-100">
-              ➕ Añadir Producto
+            <Link href="/admin/products/new" className="flex items-center justify-center gap-2 w-full min-h-[44px] py-3 bg-primary text-primary-foreground text-center font-mono text-xs uppercase tracking-widest font-semibold hover:bg-primary/90 transition-colors">
+              <Plus className="w-4 h-4" />
+              Añadir Producto
             </Link>
           </div>
           

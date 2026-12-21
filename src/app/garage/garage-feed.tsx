@@ -83,47 +83,48 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
   }, [searchParams, shuffledVehicles])
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-12 px-4 md:px-6 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[#080808] text-[#f0f0f0] py-10 md:py-16 px-4 md:px-6 max-w-7xl mx-auto">
       {/* Header Section */}
-      <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-bold uppercase tracking-wider mb-4 animate-pulse">
-          <Sparkles className="w-3.5 h-3.5" /> Unknown Garage
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-[#202020] pb-8 mb-10">
+        <div className="space-y-2 max-w-2xl">
+          <span className="inline-block font-mono text-[11px] uppercase tracking-[0.18em] text-[#8a8a8a]">
+            Unknown Garage · Archivo Stance
+          </span>
+          <h1 className="font-display text-4xl md:text-5xl font-bold uppercase tracking-tight text-white">
+            Nuestro Garage
+          </h1>
+          <p className="text-[#8a8a8a] text-sm md:text-base leading-relaxed">
+            Proyectos automotrices, fitment y fichas técnicas reales de nuestra comunidad y miembros oficiales.
+          </p>
         </div>
-        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-          Nuestro Garage
-        </h1>
-        <p className="text-muted-foreground text-sm md:text-base">
-          Explora los proyectos automotrices más destacados de la comunidad y del club oficial. Estilo, postura y pasión tuerca.
-        </p>
-      </div>
 
-      {/* Animated Tabs */}
-      <div className="flex justify-center mb-12">
-        <div className="relative flex p-1 bg-secondary/30 border border-border/80 rounded-full">
+        {/* Animated Tabs */}
+        <div className="flex p-1 bg-[#101010] border border-[#202020] self-start sm:self-auto">
           {["Club Member", "Community"].map((tab) => {
             const isActive = activeTab === tab
             return (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveTab(tab as any)}
-                className={`relative px-6 py-2.5 rounded-full text-xs md:text-sm font-bold transition-colors select-none ${
-                  isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`relative min-h-[44px] px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors select-none ${
+                  isActive ? "text-[#080808] font-semibold" : "text-[#8a8a8a] hover:text-white"
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeGarageTab"
-                    className="absolute inset-0 bg-primary rounded-full shadow-[0_0_15px_rgba(255,255,255,0.15)]"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 bg-white"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-1.5">
+                <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
                   {tab === "Club Member" ? (
-                    <Shield className="w-4 h-4" />
+                    <Shield className="w-3.5 h-3.5" />
                   ) : (
-                    <Disc className="w-4 h-4" />
+                    <Disc className="w-3.5 h-3.5" />
                   )}
-                  {tab === "Club Member" ? "Club Members" : "Community Feed"}
+                  {tab === "Club Member" ? "Club Members" : "Community"}
                 </span>
               </button>
             )
@@ -134,7 +135,7 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
       {/* Asymmetric / Premium Grid */}
       <motion.div 
         layout
-        className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-8"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6"
       >
         <AnimatePresence mode="popLayout">
           {filteredVehicles.length === 0 ? (
@@ -324,140 +325,149 @@ function VehicleCard({ vehicle, isFeature, isHighlighted, onSelect }: VehicleCar
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.4 }}
       onClick={onSelect}
-      className={`group relative overflow-hidden rounded-xl md:rounded-2xl border bg-card/60 backdrop-blur-sm transition-all duration-500 flex flex-col justify-between cursor-pointer ${
+      className={`group relative overflow-hidden border bg-[#101010] transition-colors flex flex-col justify-between cursor-pointer ${
         isShareOpen ? "z-30" : ""
       } ${
         isHighlighted
-          ? "ring-2 ring-amber-500 shadow-[0_0_30px_rgba(245,158,11,0.5)] border-amber-500/80 scale-[1.01]"
-          : isFeature 
-            ? "md:col-span-2 border-primary/20 shadow-[0_0_20px_rgba(255,255,255,0.02)] hover:-translate-y-1.5 hover:shadow-2xl hover:border-primary/45" 
-            : "border-border/80 hover:-translate-y-1.5 hover:shadow-2xl hover:border-primary/45"
+          ? "ring-2 ring-white border-white"
+          : isFeature
+            ? "lg:col-span-2 border-[#2a2a2a] hover:border-white/50"
+            : "border-[#202020] hover:border-white/50"
       }`}
     >
-      {/* Visual Badge overlay */}
-      <div className="absolute top-2 left-2 md:top-4 md:left-4 z-20 flex flex-col sm:flex-row gap-1 md:gap-2">
-        <span className={`px-2 py-0.5 md:px-3 md:py-1 rounded-full text-[8px] md:text-[10px] font-black uppercase tracking-widest ${
-          vehicle.status === "Club Member"
-            ? "bg-primary text-primary-foreground shadow-[0_0_10px_rgba(255,255,255,0.2)]"
-            : "bg-secondary/80 backdrop-blur text-secondary-foreground"
-        }`}>
-          {vehicle.status === "Club Member" ? "★ Club" : "Community"}
-        </span>
-        <span className="px-2 py-0.5 md:px-3 md:py-1 rounded-full text-[8px] md:text-[10px] font-bold bg-black/60 backdrop-blur text-white">
-          {vehicle.suspension}
-        </span>
-      </div>
-
-      {/* Share Button & Dropdown */}
-      <div className="absolute top-2 right-2 md:top-4 md:right-4 z-20">
-        <button
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            setIsShareOpen(!isShareOpen)
-          }}
-          className="p-1.5 md:p-2 rounded-full bg-black/60 hover:bg-black/80 text-white backdrop-blur border border-white/10 shadow-lg transition-all duration-300 hover:scale-105"
-          aria-label="Compartir vehículo"
-        >
-          <Share2 className="w-3.5 h-3.5 md:w-4 md:h-4" />
-        </button>
-
-        <AnimatePresence>
-          {isShareOpen && (
-            <>
-              {/* Overlay to close the dropdown when clicking outside */}
-              <div 
-                className="fixed inset-0 z-10" 
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  setIsShareOpen(false)
-                }}
-              />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="absolute right-0 mt-2 w-48 rounded-xl border border-white/10 bg-black/80 backdrop-blur-md shadow-2xl p-1.5 z-20 flex flex-col gap-1"
-              >
-                <button
-                  onClick={handleCopyLink}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-left text-xs text-white hover:bg-white/10 transition-colors w-full"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400 font-bold">¡Copiado!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Link className="w-3.5 h-3.5" />
-                      <span>Copiar enlace directo</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={handleShareWhatsApp}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg text-left text-xs text-white hover:bg-white/10 transition-colors w-full"
-                >
-                  <svg className="w-3.5 h-3.5 fill-current text-emerald-400" viewBox="0 0 24 24">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.458 5.704 1.459h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                  </svg>
-                  <span>Compartir en WhatsApp</span>
-                </button>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </div>
-
       <div className={`flex flex-col ${isFeature ? "md:flex-row h-full" : ""}`}>
         {/* Multi-Photo Viewer Slider Container */}
-        <div className={`relative overflow-hidden aspect-[4/3] md:aspect-video bg-zinc-950 flex-shrink-0 ${
-          isFeature ? "md:w-1/2 md:aspect-auto md:min-h-[300px]" : "w-full"
-        }`}>
+        <div
+          className={`relative overflow-hidden aspect-[4/3] bg-[#080808] flex-shrink-0 border-b ${
+            isFeature ? "md:w-1/2 md:aspect-auto md:min-h-[300px] md:border-b-0 md:border-r" : "w-full"
+          } border-[#202020]`}
+        >
+          {/* Visual Badge overlay inside image container */}
+          <div className="absolute top-3 left-3 z-20 flex flex-wrap gap-1.5">
+            <span
+              className={`px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-widest ${
+                vehicle.status === "Club Member"
+                  ? "bg-white text-[#080808]"
+                  : "bg-[#181818]/90 text-[#f0f0f0] border border-[#303030]"
+              }`}
+            >
+              {vehicle.status === "Club Member" ? "Club Member" : "Community"}
+            </span>
+            <span className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider bg-[#080808]/85 text-[#f0f0f0] border border-[#2a2a2a]">
+              {vehicle.suspension}
+            </span>
+          </div>
+
+          {/* Share Button inside image container so it never overlaps Año badge */}
+          <div className="absolute top-2.5 right-2.5 z-20">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                setIsShareOpen(!isShareOpen)
+              }}
+              className="h-10 w-10 flex items-center justify-center bg-[#080808]/80 hover:bg-white hover:text-[#080808] text-white border border-white/15 transition-colors"
+              aria-label="Compartir vehículo"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
+
+            <AnimatePresence>
+              {isShareOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setIsShareOpen(false)
+                    }}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                    transition={{ duration: 0.16 }}
+                    className="absolute right-0 mt-1.5 w-48 border border-[#2a2a2a] bg-[#0c0c0c] shadow-2xl p-1 z-20 flex flex-col gap-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="flex items-center gap-2 px-3 min-h-[40px] text-left text-xs font-mono text-white hover:bg-white/10 transition-colors w-full"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="text-emerald-400 font-semibold">Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link className="w-3.5 h-3.5" />
+                          <span>Copiar enlace</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShareWhatsApp}
+                      className="flex items-center gap-2 px-3 min-h-[40px] text-left text-xs font-mono text-white hover:bg-white/10 transition-colors w-full"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Compartir WhatsApp</span>
+                    </button>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+          </div>
+
           {/* Main Slide Image */}
-          <div
-            className="w-full h-full bg-cover transition-all duration-700 transform group-hover:scale-105"
-            style={{ 
-              backgroundImage: `url(${vehicle.images[currentImgIndex]})`,
-              backgroundPosition: vehicle.imagePosition || 'center'
-            }}
+          <img
+            src={vehicle.images[currentImgIndex] || "/placeholder.png"}
+            alt={`${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            style={{ objectPosition: vehicle.imagePosition || "center" }}
           />
 
-          {/* Semi-transparent dark overlay gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/75 via-transparent to-transparent pointer-events-none" />
 
           {/* Left/Right Arrows */}
           {vehicle.images.length > 1 && (
             <>
               <button
+                type="button"
                 onClick={handlePrevImage}
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 md:w-8 md:h-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 hover:bg-black/80"
+                aria-label="Foto anterior"
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#080808]/75 text-white border border-white/15 flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#080808]"
               >
-                <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={handleNextImage}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 md:w-8 md:h-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 hover:bg-black/80"
+                aria-label="Siguiente foto"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#080808]/75 text-white border border-white/15 flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white hover:text-[#080808]"
               >
-                <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </>
           )}
 
           {/* Dot Indicators */}
           {vehicle.images.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1">
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
               {vehicle.images.map((_, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={(e) => handleDotClick(e, idx)}
-                  className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                    idx === currentImgIndex 
-                      ? "bg-white scale-125 w-3" 
-                      : "bg-white/40 hover:bg-white/70"
+                  aria-label={`Ver foto ${idx + 1}`}
+                  className={`h-1.5 transition-all ${
+                    idx === currentImgIndex
+                      ? "bg-white w-4"
+                      : "bg-white/40 hover:bg-white/75 w-1.5"
                   }`}
                 />
               ))}
@@ -466,14 +476,14 @@ function VehicleCard({ vehicle, isFeature, isHighlighted, onSelect }: VehicleCar
         </div>
 
         {/* Content Box */}
-        <div className={`p-3.5 md:p-6 flex flex-col justify-between flex-1 ${isFeature ? "md:p-8" : ""}`}>
+        <div className={`p-4 sm:p-5 flex flex-col justify-between flex-1 ${isFeature ? "md:p-7" : ""}`}>
           <div>
-            <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 justify-between items-start mb-2">
-              <h2 className="text-sm md:text-xl font-black tracking-tight group-hover:text-primary transition-colors duration-300">
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <h2 className="font-display text-lg md:text-xl font-bold tracking-tight uppercase text-white group-hover:underline underline-offset-4">
                 {vehicle.brand} {vehicle.model}
               </h2>
-              <span className="text-[9px] md:text-xs font-bold text-muted-foreground bg-secondary px-1.5 py-0.5 rounded self-start sm:self-auto">
-                Año {vehicle.year}
+              <span className="font-mono text-xs text-[#8a8a8a] border border-[#262626] px-2 py-0.5 shrink-0 tabular-nums">
+                {vehicle.year}
               </span>
             </div>
 

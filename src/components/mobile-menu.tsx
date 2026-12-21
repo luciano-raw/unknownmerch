@@ -1,28 +1,59 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Menu, X } from "lucide-react"
+import { AnimatePresence, motion } from "framer-motion"
 
 export function MobileMenu({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false)
+    }
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.body.style.overflow = ""
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [isOpen])
+
   return (
-    <div className="md:hidden flex items-center">
-      <button 
-        onClick={() => setIsOpen(!isOpen)} 
-        className="p-2 -mr-2 text-foreground hover:bg-secondary rounded-md transition-colors"
-        aria-label="Abrir menú"
+    <div className="lg:hidden flex items-center">
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-secondary border border-transparent hover:border-border transition-colors"
+        aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={isOpen}
       >
-        {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
 
-      {isOpen && (
-        <div className="absolute top-16 left-0 right-0 bg-background border-b shadow-xl p-6 flex flex-col gap-6 z-50 animate-in slide-in-from-top-2">
-          <div onClick={() => setIsOpen(false)} className="flex flex-col gap-6">
-            {children}
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-x-0 top-16 bottom-0 bg-background/98 backdrop-blur-lg border-t border-border z-50 overflow-y-auto px-5 py-6 safe-bottom"
+          >
+            <div
+              onClick={(e) => {
+                const target = e.target as HTMLElement
+                if (target.closest("a") || target.closest("button")) {
+                  setIsOpen(false)
+                }
+              }}
+            >
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

@@ -5,6 +5,8 @@ import { ProductSchema } from "@/components/json-ld"
 import { prisma } from "@/lib/prisma"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import Link from "next/link"
+import { ArrowLeft, Truck, Store, Package } from "lucide-react"
 
 export async function generateMetadata({
   params,
@@ -17,7 +19,6 @@ export async function generateMetadata({
   if (!product) return {}
 
   const title = `${product.name} | Unknown Club`
-  
   const description = `${product.description.substring(0, 120)}... Exclusive minimalist merch from Unknown Club. Chile.`
 
   return {
@@ -43,7 +44,7 @@ export default async function ProductDetailPage({
   const { id } = await params
 
   const product = await prisma.product.findUnique({
-    where: { id }
+    where: { id },
   })
 
   if (!product) {
@@ -51,96 +52,133 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1 py-12">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
-            
-            {/* Gallery Intersect */}
-            <div className="w-full">
-              <ProductGallery 
-                images={product.images} 
-                imageFit={(product.specifications as any)?.imageFit || "contain"} 
-                alignments={(product.specifications as any)?.alignments}
-              />
-            </div>
+    <main className="flex-1 py-8 md:py-14">
+      <div className="container mx-auto px-4 md:px-6 max-w-6xl">
+        <div className="mb-6">
+          <Link
+            href={`/category/${product.category || "all"}`}
+            className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" /> Volver a {product.category}
+          </Link>
+        </div>
 
-            {/* Product Info */}
-            <div className="flex flex-col justify-start">
-              <h1 className="text-3xl md:text-4xl font-bold text-primary mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-start">
+          {/* Gallery */}
+          <div className="w-full">
+            <ProductGallery
+              images={product.images}
+              productName={product.name}
+              imageFit={(product.specifications as any)?.imageFit || "contain"}
+              alignments={(product.specifications as any)?.alignments}
+            />
+          </div>
+
+          {/* Product Info */}
+          <div className="flex flex-col justify-start">
+            <div className="space-y-2 border-b border-border pb-6">
+              <span className="inline-block font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                {product.category.replace("_", " ")}
+              </span>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
                 {product.name}
               </h1>
-              <p className="text-2xl font-semibold mb-6">
-                ${product.price.toLocaleString("es-CL")}
-              </p>
-              
-              <div className="mb-8">
-                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-3">
-                  <span className="w-8 h-1 bg-primary"></span>
-                  Detalles del Producto
-                </h3>
-                <div className="text-muted-foreground text-[1.05rem] leading-relaxed whitespace-pre-wrap bg-secondary/10 p-6 rounded-2xl border border-secondary/30 shadow-sm">
-                  {product.description}
-                </div>
-              </div>
-
-              <AddToCartControls product={product} />
-              
-              <ShareProduct productName={product.name} productId={product.id} />
-              
-              <div className="mt-8 pt-6 border-t space-y-4">
-                {product.shippingDetails && (
-                  <div className="p-5 bg-secondary/20 rounded-xl border border-secondary/30">
-                    <h3 className="text-base font-bold mb-3 flex items-center gap-2">
-                      <span className="w-1.5 h-4 bg-primary rounded-full"></span>
-                      Envío y Retiro
-                    </h3>
-                    {(() => {
-                      try {
-                        const data = JSON.parse(product.shippingDetails);
-                        return (
-                          <div className="text-sm text-foreground/90 space-y-2">
-                            {data.type === "solo_envio" && <p className="flex items-center gap-2">📦 Solo Envío a Domicilio / Agencia</p>}
-                            {data.type === "solo_retiro" && <p className="flex items-center gap-2">🏪 Solo Retiro Presencial</p>}
-                            {data.type === "envio_y_retiro" && <p className="flex items-center gap-2">🚚 Envíos a todo Chile y Retiro Local</p>}
-                            
-                            {data.locations && data.locations.length > 0 && (
-                              <div className="mt-3 pt-3 border-t border-border/50">
-                                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2">Puntos de retiro disponibles:</span>
-                                <div className="flex flex-wrap gap-2">
-                                  {data.locations.map((loc: string) => (
-                                    <span key={loc} className="px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md text-xs font-bold">
-                                      {loc}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )
-                      } catch (e) {
-                        // Fallback fallback if it's not JSON
-                        return <p className="text-sm text-foreground/80">{product.shippingDetails}</p>
-                      }
-                    })()}
-                  </div>
+              <div className="flex items-baseline justify-between gap-4 pt-1">
+                <p className="font-mono text-2xl sm:text-3xl font-semibold text-foreground tabular-nums">
+                  ${product.price.toLocaleString("es-CL")}
+                </p>
+                {product.stock > 0 && product.stock <= 5 && (
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground tabular-nums">
+                    {product.stock} disponibles
+                  </span>
                 )}
-                
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Envío</span>
-                  <span className="font-medium">Calculado al pagar</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Categoría</span>
-                  <span className="font-medium capitalize">{product.category.replace('_', ' ')}</span>
-                </div>
               </div>
             </div>
-            
+
+            <div className="py-6 border-b border-border space-y-3">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Detalles del producto
+              </h2>
+              <div className="text-foreground/90 text-sm sm:text-base leading-relaxed whitespace-pre-wrap max-w-prose">
+                {product.description}
+              </div>
+            </div>
+
+            <AddToCartControls product={product} />
+
+            <div className="mt-4">
+              <ShareProduct productName={product.name} productId={product.id} />
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-border space-y-4">
+              {product.shippingDetails && (
+                <div className="p-4 bg-card border border-border space-y-3">
+                  <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    Envío y retiro
+                  </h3>
+                  {(() => {
+                    try {
+                      const data = JSON.parse(product.shippingDetails)
+                      return (
+                        <div className="text-sm text-foreground/90 space-y-2.5">
+                          {data.type === "solo_envio" && (
+                            <p className="flex items-center gap-2">
+                              <Package className="w-4 h-4 shrink-0" />
+                              <span>Solo envío a domicilio / agencia</span>
+                            </p>
+                          )}
+                          {data.type === "solo_retiro" && (
+                            <p className="flex items-center gap-2">
+                              <Store className="w-4 h-4 shrink-0" />
+                              <span>Solo retiro presencial</span>
+                            </p>
+                          )}
+                          {data.type === "envio_y_retiro" && (
+                            <p className="flex items-center gap-2">
+                              <Truck className="w-4 h-4 shrink-0" />
+                              <span>Envíos a todo Chile y retiro local</span>
+                            </p>
+                          )}
+
+                          {data.locations && data.locations.length > 0 && (
+                            <div className="pt-2 border-t border-border">
+                              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground block mb-2">
+                                Puntos de retiro disponibles
+                              </span>
+                              <div className="flex flex-wrap gap-2">
+                                {data.locations.map((loc: string) => (
+                                  <span
+                                    key={loc}
+                                    className="px-2.5 py-1 border border-border bg-secondary/50 font-mono text-xs uppercase tracking-wider text-foreground"
+                                  >
+                                    {loc}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    } catch {
+                      return <p className="text-sm text-foreground/80">{product.shippingDetails}</p>
+                    }
+                  })()}
+                </div>
+              )}
+
+              <div className="flex justify-between text-xs font-mono uppercase tracking-wider py-1">
+                <span className="text-muted-foreground">Despacho</span>
+                <span className="text-foreground">Por coordinar</span>
+              </div>
+              <div className="flex justify-between text-xs font-mono uppercase tracking-wider py-1">
+                <span className="text-muted-foreground">Categoría</span>
+                <span className="text-foreground">{product.category.replace("_", " ")}</span>
+              </div>
+            </div>
           </div>
         </div>
-      </main>
+      </div>
       <ProductSchema product={product} />
-    </div>
+    </main>
   )
 }

@@ -24,7 +24,7 @@ export default async function PublicGaragePage() {
   const vehicles = await getVehicles()
 
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-[#080808] min-h-screen">
       <GarageFeed vehicles={vehicles} />
     </div>
   )

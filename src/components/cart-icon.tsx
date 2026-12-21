@@ -7,19 +7,21 @@ import { useEffect, useState } from "react"
 
 export function CartIcon() {
   const [mounted, setMounted] = useState(false)
-  const itemsCount = useCart(state => state.items.length)
+  const itemsCount = useCart((state) =>
+    state.items.reduce((acc, item) => acc + item.quantity, 0)
+  )
 
-  // Avoid hydration mismatch by rendering only after mount
   useEffect(() => setMounted(true), [])
 
   return (
     <Link
       href="/cart"
-      className="flex items-center justify-center p-2 rounded-full hover:bg-secondary transition-colors relative"
+      aria-label={`Carrito de compras${mounted && itemsCount > 0 ? `, ${itemsCount} artículos` : ""}`}
+      className="flex h-11 w-11 items-center justify-center hover:bg-secondary border border-transparent hover:border-border transition-colors relative"
     >
       <ShoppingBag className="h-5 w-5" />
       {mounted && itemsCount > 0 && (
-        <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+        <span className="absolute top-1.5 right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center bg-primary text-[10px] font-mono font-bold text-primary-foreground tabular-nums">
           {itemsCount}
         </span>
       )}

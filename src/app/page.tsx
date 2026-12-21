@@ -3,400 +3,366 @@ import { prisma } from "@/lib/prisma"
 import { FeaturedProducts } from "@/components/featured-products"
 import { SearchBar } from "@/components/search-bar"
 import { getStoreSettings } from "@/actions/settings"
-import { Car, Gauge, MapPin, Wrench, Sparkles, LayoutGrid, Info } from "lucide-react"
+import {
+  Car,
+  Gauge,
+  MapPin,
+  Wrench,
+  Sparkles,
+  LayoutGrid,
+  Disc,
+  ArrowUpRight,
+  Zap,
+} from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
+const TECHNICAL_TOOLS = [
+  {
+    href: "/simulador?tab=tire-comparator",
+    title: "Comparador de Neumáticos",
+    description:
+      "Calcula en escala real la diferencia de diámetro, ancho, perfil y desvío del velocímetro (±3%).",
+    cta: "Abrir comparador",
+    icon: Disc,
+  },
+  {
+    href: "/simulador?tab=offset",
+    title: "Simulador de Offset & Fitment",
+    description:
+      "Evalúa la holgura interior hacia la suspensión y extensión exterior hacia el tapabarros.",
+    cta: "Simular offset",
+    icon: LayoutGrid,
+  },
+  {
+    href: "/simulador?tab=unit-converter",
+    title: "Convertidor Mecánico",
+    description:
+      "Conversión instantánea de Nm, Lb-ft, PSI, Bar, kPa, HP, kW, MPH y km/h para taller.",
+    cta: "Abrir convertidor",
+    icon: Wrench,
+  },
+  {
+    href: "/simulador?tab=weight-power",
+    title: "Peso / Potencia",
+    description:
+      "Estima relación peso/potencia y tiempos teóricos de 0-100 km/h y 1/4 de milla según tracción.",
+    cta: "Estimar tiempos",
+    icon: Zap,
+  },
+  {
+    href: "/simulador?tab=displacement",
+    title: "Cilindrada y Compresión",
+    description:
+      "Calcula desplazamiento exacto del bloque y relación de compresión dinámica según bore y stroke.",
+    cta: "Cubicar motor",
+    icon: Gauge,
+  },
+  {
+    href: "/tuning-ai",
+    title: "Tuning IA Studio",
+    description:
+      "Visualiza tu vehículo con estética Stance, Drag, Offroad o Bagged mediante generación asistida.",
+    cta: "Probar Tuning IA",
+    icon: Sparkles,
+  },
+]
+
 export default async function Home() {
   const latestProducts = await prisma.product.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: 12
+    orderBy: { createdAt: "desc" },
+    take: 12,
   })
 
-  // Get all vehicle IDs to perform a lightweight random selection in memory
   const allVehicleIds = await prisma.vehicle.findMany({
-    select: { id: true }
+    select: { id: true },
   })
 
-  // Shuffle IDs and select up to 3
   const randomIds = allVehicleIds
     .sort(() => 0.5 - Math.random())
     .slice(0, 3)
     .map((v) => v.id)
 
-  // Fetch only the 3 randomly selected vehicles
   const latestVehicles = await prisma.vehicle.findMany({
     where: {
-      id: { in: randomIds }
-    }
+      id: { in: randomIds },
+    },
   })
-  
-  const baseUrl = 'https://www.unknownclub.store'
+
   const settings = await getStoreSettings()
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-background relative overflow-hidden border-b border-border">
-          <div className="container mx-auto px-4 md:px-6 relative z-10">
-            <div className="flex flex-col items-center space-y-8 text-center uppercase tracking-tighter italic">
-              <div className="space-y-4">
-                <h1 className="text-5xl font-black sm:text-6xl md:text-7xl lg:text-9xl/none text-primary">
-                  UNKNOWN CLUB
-                </h1>
-                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl font-mono tracking-widest not-italic lowercase">
-                  minimalist aesthetics for automotive enthusiasts.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3 md:gap-4 justify-center items-center max-w-4xl mx-auto">
-                <Link
-                  href="/category/all"
-                  className="inline-flex h-12 items-center justify-center rounded-none bg-primary px-6 md:px-8 text-xs md:text-sm font-bold text-primary-foreground shadow-2xl transition-all hover:bg-primary/90 hover:scale-105 active:scale-95 uppercase tracking-widest animate-pulse"
-                >
-                  Colección
-                </Link>
-                <Link
-                  href="/garage"
-                  className="inline-flex h-12 items-center justify-center rounded-none border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary px-6 md:px-8 text-xs md:text-sm font-bold text-foreground transition-all hover:scale-105 active:scale-95 uppercase tracking-widest gap-2"
-                >
-                  <Car className="w-4 h-4" /> Garage
-                </Link>
-                <Link
-                  href="/simulador"
-                  className="inline-flex h-12 items-center justify-center rounded-none border-2 border-primary/50 bg-primary/5 hover:bg-primary/15 px-6 md:px-8 text-xs md:text-sm font-extrabold text-primary transition-all hover:scale-105 active:scale-95 uppercase tracking-widest gap-2 shadow-[0_0_15px_rgba(245,158,11,0.05)]"
-                >
-                  <Wrench className="w-4 h-4" /> <span>Herramientas <span className="hidden sm:inline">Técnicas</span></span>
-                </Link>
-                <Link
-                  href="/mapa"
-                  className="inline-flex h-12 items-center justify-center rounded-none border-2 border-primary/50 bg-primary/5 hover:bg-primary/15 px-6 md:px-8 text-xs md:text-sm font-extrabold text-primary transition-all hover:scale-105 active:scale-95 uppercase tracking-widest gap-2 shadow-[0_0_15px_rgba(245,158,11,0.05)]"
-                >
-                  <MapPin className="w-4 h-4" /> Mapa
-                </Link>
-              </div>
-              
+    <main className="flex-1 flex flex-col">
+      {/* Editorial Hero */}
+      <section className="relative w-full border-b border-border bg-background overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+
+        <div className="container mx-auto px-4 md:px-6 py-14 sm:py-20 lg:py-28 relative z-10">
+          <div className="max-w-4xl mx-auto text-center space-y-6 sm:space-y-8">
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[-0.04em] uppercase text-foreground leading-[0.95]">
+              UNKNOWN CLUB
+            </h1>
+
+            <p className="mx-auto max-w-xl text-sm sm:text-base md:text-lg text-muted-foreground font-mono uppercase tracking-[0.14em]">
+              Stance Culture · Limited Streetwear · Technical Garage
+            </p>
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 justify-center items-center pt-2">
+              <Link
+                href="/category/all"
+                className="col-span-2 sm:col-span-1 inline-flex min-h-[48px] items-center justify-center bg-primary px-7 text-xs font-mono font-semibold text-primary-foreground uppercase tracking-[0.16em] hover:bg-primary/90 transition-colors"
+              >
+                Explorar Colección
+              </Link>
+              <Link
+                href="/garage"
+                className="inline-flex min-h-[48px] items-center justify-center border border-border bg-card px-5 text-xs font-mono font-semibold text-foreground uppercase tracking-[0.14em] hover:border-foreground transition-colors gap-2"
+              >
+                <Car className="w-4 h-4" /> Garage
+              </Link>
+              <Link
+                href="/simulador"
+                className="inline-flex min-h-[48px] items-center justify-center border border-border bg-card px-5 text-xs font-mono font-semibold text-foreground uppercase tracking-[0.14em] hover:border-foreground transition-colors gap-2"
+              >
+                <Wrench className="w-4 h-4" /> Herramientas
+              </Link>
+            </div>
+
+            <div className="pt-2">
               <SearchBar />
             </div>
           </div>
-          
-          {/* Minimalist Grid Pattern Background */}
-          <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-        </section>
+        </div>
+      </section>
 
-        {/* Featured Products Section */}
-        <section className="container mx-auto px-4 py-16 md:py-24">
-          <div className="flex flex-col items-center mb-12 text-center uppercase tracking-tighter italic">
-            <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl text-foreground mb-4">
+      {/* Exclusive Drops */}
+      <section className="container mx-auto px-4 md:px-6 py-14 md:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-border pb-6">
+          <div className="space-y-1.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
               Exclusive Drops
             </h2>
-            <div className="w-16 h-1 bg-primary mb-6"></div>
-            <p className="text-sm font-mono tracking-widest text-muted-foreground max-w-2xl not-italic">
-              artículos limitados diseñados para UNKNOWERS.
+            <p className="text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
+              Artículos limitados diseñados para miembros y entusiastas.
             </p>
           </div>
+          <Link
+            href="/category/all"
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-foreground hover:underline underline-offset-4 shrink-0"
+          >
+            Ver colección completa <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-          {latestProducts.length > 0 ? (
-            <FeaturedProducts products={latestProducts} />
-          ) : (
-            <div className="py-12 text-center bg-secondary/20 rounded-2xl">
-              <p className="text-muted-foreground text-lg">Pronto subiremos nuestros mejores productos aquí.</p>
-            </div>
-          )}
-
-          <div className="mt-12 flex justify-center">
-            <Link 
-              href="/category/all" 
-              className="inline-flex h-12 items-center justify-center rounded-full border-2 border-primary bg-transparent px-8 text-base font-bold text-primary shadow-sm transition-all hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:scale-105 active:scale-95"
-            >
-              Ver todos los productos
-            </Link>
+        {latestProducts.length > 0 ? (
+          <FeaturedProducts products={latestProducts} />
+        ) : (
+          <div className="py-12 text-center border border-border bg-card">
+            <p className="text-muted-foreground font-mono text-sm">
+              Pronto publicaremos nuevos lanzamientos aquí.
+            </p>
           </div>
-        </section>
+        )}
+      </section>
 
-        {/* Garage / Comunidad Section */}
-        {latestVehicles.length > 0 && (
-          <section className="container mx-auto px-4 py-16 border-t border-border mt-8">
-            <div className="flex flex-col items-center mb-12 text-center uppercase tracking-tighter italic">
-              <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl text-foreground mb-4 flex items-center justify-center gap-2.5">
-                <Car className="w-6 h-6 md:w-8 md:h-8 text-primary" /> Garage del Club
-              </h2>
-              <div className="w-16 h-1 bg-primary mb-6"></div>
-              <p className="text-sm font-mono tracking-widest text-muted-foreground max-w-2xl not-italic">
-                fichas técnicas y fotos de los vehículos de nuestra comunidad.
-              </p>
+      {/* Garage del Club */}
+      {latestVehicles.length > 0 && (
+        <section className="border-t border-border bg-secondary/20">
+          <div className="container mx-auto px-4 md:px-6 py-14 md:py-20">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-border pb-6">
+              <div className="space-y-1.5">
+                <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
+                  Garage del Club
+                </h2>
+                <p className="text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
+                  Proyectos stance, fitment y fichas técnicas de la comunidad.
+                </p>
+              </div>
+              <Link
+                href="/garage"
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-foreground hover:underline underline-offset-4 shrink-0"
+              >
+                Explorar Garage <ArrowUpRight className="w-4 h-4" />
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {latestVehicles.map((vehicle) => (
-                <Link 
-                  href={`/garage`} 
-                  key={vehicle.id} 
-                  className="group relative overflow-hidden rounded-xl border border-border bg-card/45 backdrop-blur-sm transition-all hover:border-primary/40 hover:scale-[1.02] duration-300"
+                <Link
+                  href={`/garage?v=${vehicle.id}`}
+                  key={vehicle.id}
+                  className="group border border-border bg-card overflow-hidden hover:border-foreground/50 transition-colors flex flex-col"
                 >
-                  <div className="aspect-[4/3] w-full bg-secondary overflow-hidden">
-                    <img 
-                      src={vehicle.images[0] || "/placeholder.png"} 
-                      alt={`${vehicle.brand} ${vehicle.model}`} 
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                      style={{ objectPosition: vehicle.imagePosition || 'center' }}
+                  <div className="aspect-[4/3] w-full bg-[#121212] overflow-hidden border-b border-border">
+                    <img
+                      src={vehicle.images[0] || "/placeholder.png"}
+                      alt={`${vehicle.brand} ${vehicle.model}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      style={{ objectPosition: vehicle.imagePosition || "center" }}
                     />
                   </div>
-                  <div className="p-4">
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
-                      {vehicle.status}
-                    </span>
-                    <h3 className="font-extrabold text-base text-foreground mt-2 uppercase tracking-tight">
-                      {vehicle.brand} {vehicle.model}
-                    </h3>
-                    <p className="text-xs text-muted-foreground font-mono mt-1">
-                      {vehicle.suspension} • {vehicle.year}
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <span className="inline-block text-[10px] font-mono uppercase tracking-widest border border-border px-2 py-0.5 text-muted-foreground mb-2">
+                        {vehicle.status}
+                      </span>
+                      <h3 className="font-display font-bold text-lg text-foreground uppercase tracking-tight">
+                        {vehicle.brand} {vehicle.model}
+                      </h3>
+                    </div>
+                    <p className="text-xs text-muted-foreground font-mono tabular-nums">
+                      {vehicle.suspension} · {vehicle.year}
                     </p>
                   </div>
                 </Link>
               ))}
             </div>
+          </div>
+        </section>
+      )}
 
-            <div className="mt-12 flex justify-center">
-              <Link 
-                href="/garage" 
-                className="inline-flex h-12 items-center justify-center rounded-none border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary px-6 md:px-8 text-xs md:text-sm font-bold text-foreground transition-all hover:scale-105 active:scale-95 uppercase tracking-widest gap-2"
-              >
-                <Car className="w-4 h-4" /> Ingresar al Garage Completo
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {/* Mapa / Comunidad Teaser Section */}
-        <section className="container mx-auto px-4 py-16 border-t border-border">
-          <div className="max-w-5xl mx-auto bg-card/25 border border-border rounded-3xl p-6 md:p-10 backdrop-blur-sm grid md:grid-cols-2 gap-8 items-center shadow-lg relative overflow-hidden">
-            {/* Left side: Text content */}
-            <div className="space-y-6 text-left">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 border border-primary/25 text-primary uppercase tracking-wider">
+      {/* Mapa de la Comunidad */}
+      <section className="border-t border-border bg-background">
+        <div className="container mx-auto px-4 md:px-6 py-14 md:py-20">
+          <div className="border border-border bg-card p-6 sm:p-10 grid md:grid-cols-2 gap-8 items-center">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                 <MapPin className="w-3.5 h-3.5" /> Geolocalización del Club
-              </span>
-              <h2 className="text-3xl font-black uppercase tracking-tight italic text-foreground">
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
                 Mapa de la Comunidad
               </h2>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                Descubre cómo se distribuye **UNKNOWN CLUB**. Nuestro mapa interactivo te permite ver las zonas de circulación de los miembros, puntos de encuentro y eventos activos en todo Chile. Conéctate con otros unkowers en tu región de forma rápida.
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-prose">
+                Descubre cómo se distribuye Unknown Club. Nuestro mapa interactivo muestra zonas de circulación de miembros y proyectos activos en todo Chile.
               </p>
-              <div className="pt-2">
-                <Link 
+              <div className="pt-1">
+                <Link
                   href="/mapa"
-                  className="inline-flex h-12 items-center justify-center rounded-none border-2 border-primary/50 bg-primary/5 hover:bg-primary/15 px-8 text-xs font-extrabold text-primary transition-all hover:scale-105 active:scale-95 uppercase tracking-widest gap-2 shadow-[0_0_15px_rgba(245,158,11,0.05)]"
+                  className="inline-flex min-h-[48px] items-center justify-center border border-foreground bg-primary text-primary-foreground px-6 text-xs font-mono font-semibold uppercase tracking-[0.14em] hover:bg-primary/90 transition-colors gap-2"
                 >
                   <MapPin className="w-4 h-4" /> Ver Mapa Interactivo
                 </Link>
               </div>
             </div>
-            
-            {/* Right side: SVG Graphic */}
-            <div className="h-64 bg-black/30 rounded-2xl border border-border/60 flex items-center justify-center p-4 shadow-inner relative overflow-hidden group">
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#141416_1px,transparent_1px),linear-gradient(to_bottom,#141416_1px,transparent_1px)] bg-[size:16px_16px] opacity-20" />
-              <svg className="w-full h-full text-primary opacity-80" viewBox="0 0 400 250" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M 50,0 L 50,250 M 150,0 L 150,250 M 250,0 L 250,250 M 350,0 L 350,250" stroke="#1f1f23" strokeDasharray="5,5" />
-                <path d="M 0,50 L 400,50 M 0,150 L 400,150 M 0,250 L 400,250" stroke="#1f1f23" strokeDasharray="5,5" />
-                <path d="M 20,40 Q 120,80 200,30 T 380,80" stroke="#27272a" strokeWidth="5" strokeLinecap="round" />
-                <path d="M 50,220 Q 150,150 250,220 T 350,180" stroke="#27272a" strokeWidth="4" strokeLinecap="round" />
-                <path d="M 120,0 L 180,250" stroke="#27272a" strokeWidth="6" strokeLinecap="round" />
-                <circle cx="200" cy="125" r="40" stroke="currentColor" strokeWidth="1" strokeDasharray="4,4" className="animate-pulse" opacity="0.3" />
-                <circle cx="200" cy="125" r="80" stroke="currentColor" strokeWidth="0.5" strokeDasharray="6,6" opacity="0.15" />
-                <circle cx="120" cy="40" r="6" fill="#f59e0b" className="animate-ping" />
-                <circle cx="120" cy="40" r="4" fill="#f59e0b" />
-                <circle cx="200" cy="125" r="8" fill="#f59e0b" opacity="0.4" />
-                <circle cx="200" cy="125" r="4" fill="#f59e0b" />
-                <circle cx="320" cy="170" r="6" fill="#f59e0b" className="animate-ping" />
-                <circle cx="320" cy="170" r="4" fill="#f59e0b" />
-                <circle cx="160" cy="180" r="5" fill="#f59e0b" />
-                <circle cx="280" cy="70" r="5" fill="#f59e0b" />
+
+            <div className="h-60 sm:h-64 bg-[#080808] border border-border flex items-center justify-center p-4 relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-20"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, #262626 1px, transparent 1px), linear-gradient(to bottom, #262626 1px, transparent 1px)",
+                  backgroundSize: "20px 20px",
+                }}
+              />
+              <svg
+                className="w-full h-full text-foreground"
+                viewBox="0 0 400 250"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 20,40 Q 120,80 200,30 T 380,80"
+                  stroke="#262626"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M 50,220 Q 150,150 250,220 T 350,180"
+                  stroke="#262626"
+                  strokeWidth="3"
+                />
+                <path d="M 120,0 L 180,250" stroke="#262626" strokeWidth="4" />
+                <circle cx="200" cy="125" r="44" stroke="#525252" strokeDasharray="4 4" />
+                <circle cx="200" cy="125" r="82" stroke="#303030" strokeDasharray="6 6" />
+                <circle cx="120" cy="40" r="4" fill="#ffffff" />
+                <circle cx="200" cy="125" r="5" fill="#ffffff" />
+                <circle cx="320" cy="170" r="4" fill="#ffffff" />
+                <circle cx="160" cy="180" r="4" fill="#a3a3a3" />
+                <circle cx="280" cy="70" r="4" fill="#a3a3a3" />
               </svg>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Garage Toolbox Showcase Section */}
-        <section className="container mx-auto px-4 py-16 border-t border-border">
-          <div className="max-w-6xl mx-auto space-y-12">
-            <div className="flex flex-col items-center text-center uppercase tracking-tighter italic">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 border border-primary/25 text-primary uppercase tracking-wider not-italic mb-4">
-                <Wrench className="w-3.5 h-3.5" /> Garage Toolbox
-              </span>
-              <h2 className="text-3xl font-bold sm:text-4xl md:text-5xl text-foreground mb-4">
+      {/* Garage Toolbox */}
+      <section className="border-t border-border bg-secondary/20">
+        <div className="container mx-auto px-4 md:px-6 py-14 md:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 border-b border-border pb-6">
+            <div className="space-y-1.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-foreground">
                 Herramientas Técnicas
               </h2>
-              <div className="w-16 h-1 bg-primary mb-6"></div>
-              <p className="text-sm font-mono tracking-widest text-muted-foreground max-w-2xl not-italic">
-                Utilidades de ingeniería automotriz para medir, comparar y optimizar tu proyecto.
+              <p className="text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
+                Utilidades de ingeniería automotriz para calcular y optimizar tu proyecto.
               </p>
             </div>
+            <Link
+              href="/simulador"
+              className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-foreground hover:underline underline-offset-4 shrink-0"
+            >
+              Abrir Suite Completa <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* Card 1: Comparador Neumáticos */}
-              <div className="group rounded-2xl border border-border bg-card/15 p-6 space-y-4 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-lg">🛞</span>
-                  </div>
-                  <h3 className="text-base font-bold uppercase tracking-wider text-zinc-200">Comparador Neumáticos</h3>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Para qué sirve?</strong>
-                      Visualiza en escala matemática real y gráfica la diferencia de diámetros, anchos y perfiles entre neumáticos.
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {TECHNICAL_TOOLS.map((tool) => {
+              const Icon = tool.icon
+              return (
+                <div
+                  key={tool.title}
+                  className="border border-border bg-card p-6 flex flex-col justify-between gap-6 hover:border-foreground/40 transition-colors"
+                >
+                  <div className="space-y-3">
+                    <div className="w-10 h-10 border border-border bg-secondary/50 flex items-center justify-center text-foreground">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-display text-lg font-bold uppercase tracking-tight text-foreground">
+                      {tool.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {tool.description}
                     </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Cómo se usa?</strong>
-                      Selecciona las medidas de fábrica y tus nuevas medidas alternativas. Obtendrás el desvío exacto del velocímetro y la compatibilidad física recomendada (límite del ±3%).
-                    </p>
                   </div>
-                </div>
-                <div className="pt-4">
-                  <Link 
-                    href="/simulador?tab=tire-comparator" 
-                    className="w-full inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary text-[11px] font-bold text-foreground transition-all uppercase tracking-wider gap-1.5"
+
+                  <Link
+                    href={tool.href}
+                    className="inline-flex min-h-[44px] items-center justify-between px-4 border border-border bg-secondary/30 hover:bg-primary hover:text-primary-foreground hover:border-primary font-mono text-xs uppercase tracking-widest transition-colors"
                   >
-                    Probar Comparador
+                    <span>{tool.cta}</span>
+                    <ArrowUpRight className="w-4 h-4" />
                   </Link>
                 </div>
-              </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
-              {/* Card 2: Convertidor Mecánico */}
-              <div className="group rounded-2xl border border-border bg-card/15 p-6 space-y-4 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <Wrench className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold uppercase tracking-wider text-zinc-200">Convertidor Mecánico</h3>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Para qué sirve?</strong>
-                      Realiza conversiones instantáneas de unidades esenciales en mecánica y puesta a punto en el taller.
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Cómo se usa?</strong>
-                      Escribe el valor en la unidad que tengas disponible (Nm, Lb-ft, Psi, Bar, HP, kW, Mph o Km/h) y la herramienta convertirá instantáneamente al resto de sistemas de medida.
-                    </p>
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <Link 
-                    href="/simulador?tab=unit-converter" 
-                    className="w-full inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary text-[11px] font-bold text-foreground transition-all uppercase tracking-wider gap-1.5"
-                  >
-                    Probar Convertidor
-                  </Link>
-                </div>
-              </div>
-
-              {/* Card 3: Offset de Llantas */}
-              <div className="group rounded-2xl border border-border bg-card/15 p-6 space-y-4 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <LayoutGrid className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold uppercase tracking-wider text-zinc-200">Offset Llantas (Fitment)</h3>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Para qué sirve?</strong>
-                      Evalúa la holgura interior hacia la suspensión y la extensión exterior hacia la carrocería al cambiar llantas.
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Cómo se usa?</strong>
-                      Ingresa el ancho (pulgadas) y el ET/Offset (mm) de la llanta actual y la nueva. El simulador SVG superpondrá ambos perfiles para guiarte en el calce perfecto.
-                    </p>
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <Link 
-                    href="/simulador?tab=offset" 
-                    className="w-full inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary text-[11px] font-bold text-foreground transition-all uppercase tracking-wider gap-1.5"
-                  >
-                    Simular Offset
-                  </Link>
-                </div>
-              </div>
-
-              {/* Card 4: Peso / Potencia */}
-              <div className="group rounded-2xl border border-border bg-card/15 p-6 space-y-4 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold uppercase tracking-wider text-zinc-200">Peso / Potencia y Tiempos</h3>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Para qué sirve?</strong>
-                      Calcula relaciones de aceleración física teóricas (0-100 km/h y 1/4 milla) basadas en el peso y potencia del auto.
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Cómo se usa?</strong>
-                      Ingresa el peso en kg, la potencia en HP y selecciona la tracción (FWD, RWD, AWD). Compara el rendimiento de tu auto en la tabla de marcas de referencia del club.
-                    </p>
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <Link 
-                    href="/simulador?tab=weight-power" 
-                    className="w-full inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary text-[11px] font-bold text-foreground transition-all uppercase tracking-wider gap-1.5"
-                  >
-                    Estimar Prestaciones
-                  </Link>
-                </div>
-              </div>
-
-              {/* Card 5: Cilindrada */}
-              <div className="group md:col-span-2 lg:col-span-1 rounded-2xl border border-border bg-card/15 p-6 space-y-4 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary group-hover:scale-110 transition-transform duration-300">
-                    <span className="text-lg">⚙️</span>
-                  </div>
-                  <h3 className="text-base font-bold uppercase tracking-wider text-zinc-200">Cilindrada y Compresión</h3>
-                  
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Para qué sirve?</strong>
-                      Calcula el volumen exacto de desplazamiento del motor y estima su relación de compresión dinámica.
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      <strong className="text-zinc-300 block mb-0.5">¿Cómo se usa?</strong>
-                      Introduce el bore (diámetro), stroke (carrera) y número de cilindros. De forma opcional, añade el volumen de cámara de la culata y junta para estimar la compresión.
-                    </p>
-                  </div>
-                </div>
-                <div className="pt-4">
-                  <Link 
-                    href="/simulador?tab=displacement" 
-                    className="w-full inline-flex h-9 items-center justify-center rounded-lg border border-border bg-card/60 backdrop-blur-sm hover:bg-secondary text-[11px] font-bold text-foreground transition-all uppercase tracking-wider gap-1.5"
-                  >
-                    Cubicar Motor
-                  </Link>
-                </div>
-              </div>
-
+      {/* Promotional Banner */}
+      {settings?.bannerIsActive && settings.heroBannerUrl && (
+        <section className="container mx-auto px-4 md:px-6 py-12 md:py-16">
+          <div className="w-full border border-border overflow-hidden bg-card">
+            <div className="aspect-[3/1] md:aspect-[4/1]">
+              <img
+                src={settings.heroBannerUrl}
+                alt="Unknown Club Promoción Especial"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </section>
-
-        {/* Promotional Banner (Below Featured Products) */}
-        {settings?.bannerIsActive && settings.heroBannerUrl && (
-          <section className="container mx-auto px-4 pb-16 md:pb-24">
-            <div className="w-full max-w-6xl mx-auto rounded-[2rem] overflow-hidden shadow-lg relative group bg-secondary/30">
-              {/* Aspect Ratio: Mobile ~3:1 (e.g. 600x200), Desktop ~4:1 (e.g. 1200x300) */}
-              <div className="aspect-[3/1] md:aspect-[4/1]">
-                <img 
-                  src={settings.heroBannerUrl} 
-                  alt="Unknown Club Promoción Especial" 
-                  className="w-full h-full object-cover transition-transform duration-[2000ms] group-hover:scale-[1.03]" 
-                />
-              </div>
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
-  );
+      )}
+    </main>
+  )
 }
