@@ -584,7 +584,7 @@ export function ProductForm({ initialData }: { initialData?: any }) {
                     id="file-upload-input"
                     name="img_dummy" 
                     type="file" 
-                    accept="image/jpeg, image/png, image/webp" 
+                    accept="image/*" 
                     multiple 
                     className="hidden" 
                     disabled={loading}

@@ -10,6 +10,7 @@ import { DiscountProvider } from "@/components/discount-provider";
 import { OrganizationSchema } from "@/components/json-ld";
 import { Suspense } from "react";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
+import { PwaRegistrar } from "@/components/pwa-registrar";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -81,6 +82,20 @@ export const metadata: Metadata = {
     locale: "es_CL",
     type: "website",
   },
+  appleWebApp: {
+    capable: true,
+    title: "Unknown Club",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   twitter: {
     card: "summary_large_image",
     title: "Unknown Club | Stance Culture & Streetwear",
@@ -137,6 +152,7 @@ export default async function RootLayout({
           <ThemeProvider>
             <MotionProvider>
               <DiscountProvider discount={discount} />
+              <PwaRegistrar />
               <Suspense fallback={null}>
                 <AnalyticsTracker />
               </Suspense>

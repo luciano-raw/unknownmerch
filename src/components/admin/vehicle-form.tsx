@@ -484,7 +484,7 @@ export function VehicleForm({ initialData }: { initialData?: any }) {
                     id="vehicle-upload-input"
                     name="images" 
                     type="file" 
-                    accept="image/jpeg, image/png, image/webp" 
+                    accept="image/*" 
                     multiple 
                     className="hidden" 
                     disabled={loading}
