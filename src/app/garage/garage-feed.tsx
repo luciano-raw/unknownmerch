@@ -3,7 +3,8 @@
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Shield, ChevronLeft, ChevronRight, Sparkles, Disc, Share2, Link, Check, X } from "lucide-react"
+import { Shield, ChevronLeft, ChevronRight, Sparkles, Disc, Share2, Link, Check, X, Upload } from "lucide-react"
+import { CommunityUploadModal } from "@/components/community-upload-modal"
 
 interface Vehicle {
   id: string
@@ -41,6 +42,7 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
   const [highlightedVehicleId, setHighlightedVehicleId] = useState<string | null>(null)
   const [shuffledVehicles, setShuffledVehicles] = useState<Vehicle[]>(vehicles)
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null)
+  const [isUploadOpen, setIsUploadOpen] = useState(false)
 
   const filteredVehicles = shuffledVehicles.filter(v => v.status === activeTab)
 
@@ -55,6 +57,18 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
   }, [vehicles])
 
   useEffect(() => {
+    const tabParam = searchParams.get("tab")
+    const uploadParam = searchParams.get("upload")
+    if (tabParam === "community") {
+      setActiveTab("Community")
+    } else if (tabParam === "club") {
+      setActiveTab("Club Member")
+    }
+    if (uploadParam === "1") {
+      setActiveTab("Community")
+      setIsUploadOpen(true)
+    }
+
     const vehicleId = searchParams.get("v")
     if (vehicleId) {
       const targetVehicle = shuffledVehicles.find(v => v.id === vehicleId)
@@ -98,37 +112,48 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
           </p>
         </div>
 
-        {/* Animated Tabs */}
-        <div className="flex p-1 bg-[#101010] border border-[#202020] self-start sm:self-auto">
-          {["Club Member", "Community"].map((tab) => {
-            const isActive = activeTab === tab
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab as any)}
-                className={`relative min-h-[44px] px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors select-none ${
-                  isActive ? "text-[#080808] font-semibold" : "text-[#8a8a8a] hover:text-white"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeGarageTab"
-                    className="absolute inset-0 bg-white"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
-                  {tab === "Club Member" ? (
-                    <Shield className="w-3.5 h-3.5" />
-                  ) : (
-                    <Disc className="w-3.5 h-3.5" />
+        {/* Animated Tabs & Community Upload CTA */}
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+          <div className="flex p-1 bg-[#101010] border border-[#202020]">
+            {["Club Member", "Community"].map((tab) => {
+              const isActive = activeTab === tab
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab as any)}
+                  className={`relative min-h-[44px] px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors select-none ${
+                    isActive ? "text-[#080808] font-semibold" : "text-[#8a8a8a] hover:text-white"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeGarageTab"
+                      className="absolute inset-0 bg-white"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
                   )}
-                  {tab === "Club Member" ? "Club Members" : "Community"}
-                </span>
-              </button>
-            )
-          })}
+                  <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
+                    {tab === "Club Member" ? (
+                      <Shield className="w-3.5 h-3.5" />
+                    ) : (
+                      <Disc className="w-3.5 h-3.5" />
+                    )}
+                    {tab === "Club Member" ? "Club Members" : "Comunidad"}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsUploadOpen(true)}
+            className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 bg-white text-[#080808] font-mono text-xs font-semibold uppercase tracking-widest hover:bg-[#e5e5e5] transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Subir mi Auto</span>
+          </button>
         </div>
       </div>
 
@@ -176,6 +201,13 @@ function GarageFeedContent({ vehicles }: GarageFeedProps) {
           />
         )}
       </AnimatePresence>
+
+      {/* Public Community Vehicle Upload Modal */}
+      <CommunityUploadModal
+        isOpen={isUploadOpen}
+        onClose={() => setIsUploadOpen(false)}
+        onSuccess={() => setActiveTab("Community")}
+      />
     </div>
   )
 }

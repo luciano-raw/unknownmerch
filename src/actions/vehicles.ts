@@ -140,10 +140,104 @@ export async function createVehicle(formData: FormData) {
 
     revalidatePath("/garage")
     revalidatePath("/admin/garage")
+    revalidatePath("/")
     return vehicle
   } catch (err: any) {
     console.error("Error in createVehicle server action:", err)
     return { error: err.message || "Error al crear el vehículo" }
+  }
+}
+
+export async function submitCommunityVehicle(formData: FormData) {
+  try {
+    const brand = (formData.get("brand") as string)?.trim()
+    const model = (formData.get("model") as string)?.trim()
+    const year = parseInt(formData.get("year") as string, 10) || new Date().getFullYear()
+    const suspension = (formData.get("suspension") as string)?.trim() || "Coilovers"
+    const rawIg = (formData.get("instagram") as string)?.trim()
+    const instagram = rawIg ? rawIg.replace(/^@+/, "") : null
+    const description = (formData.get("description") as string)?.trim() || ""
+
+    if (!brand || !model) {
+      return { error: "Debes ingresar marca y modelo del vehículo." }
+    }
+
+    const imageFiles = formData.getAll("images") as File[]
+    const validImages = imageFiles.filter((f) => f && f.size > 0).slice(0, 4)
+
+    if (validImages.length === 0) {
+      return { error: "Sube al menos una fotografía de tu vehículo." }
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return { error: "Servicio de almacenamiento no configurado." }
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseServiceKey)
+    const imageUrls: string[] = []
+
+    for (const image of validImages) {
+      if (image.size > 10 * 1024 * 1024) {
+        return { error: `La imagen ${image.name} supera el máximo de 10MB.` }
+      }
+
+      const arrBuffer = await image.arrayBuffer()
+      const buffer = Buffer.from(new Uint8Array(arrBuffer))
+
+      const optimizedBuffer = await sharp(buffer)
+        .resize(1400, null, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 75, effort: 4 })
+        .toBuffer()
+
+      const fileName = `vehicles/${uuidv4()}.webp`
+      const { error } = await supabase.storage
+        .from("products")
+        .upload(fileName, optimizedBuffer, {
+          contentType: "image/webp",
+          upsert: false,
+        })
+
+      if (error) {
+        console.error("Supabase Community Upload Error:", error)
+        return { error: "No se pudo subir una de las imágenes. Intenta nuevamente." }
+      }
+
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("products").getPublicUrl(fileName)
+
+      imageUrls.push(publicUrl)
+    }
+
+    const vehicle = await prisma.vehicle.create({
+      data: {
+        brand,
+        model,
+        year,
+        suspension,
+        instagram,
+        description: description || `${brand} ${model} (${year}) — ${suspension}`,
+        images: imageUrls,
+        imagePosition: "center",
+        status: "Community", // Always enforce Community for public submissions
+      },
+    })
+
+    await createAuditLog(
+      "PUBLIC_COMMUNITY_VEHICLE",
+      `Vehículo de comunidad subido públicamente: '${brand} ${model}' (${year})`
+    )
+
+    revalidatePath("/garage")
+    revalidatePath("/admin/garage")
+    revalidatePath("/")
+    return { success: true, vehicle }
+  } catch (err: any) {
+    console.error("Error in submitCommunityVehicle:", err)
+    return { error: err?.message || "Error al publicar el vehículo." }
   }
 }
 
