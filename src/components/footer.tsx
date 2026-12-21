@@ -94,9 +94,18 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
-          <span>&copy; {year} UNKNOWN CLUB. TODOS LOS DERECHOS RESERVADOS.</span>
-          <span className="uppercase tracking-widest">STANCE &amp; STREETWEAR CULTURE</span>
+        <div className="mt-14 pt-8 border-t border-border flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <span className="block font-display text-4xl sm:text-5xl font-bold uppercase tracking-[-0.04em] text-foreground leading-none">
+              UNKNOWN CLUB
+            </span>
+            <span className="block text-xs font-mono text-muted-foreground pt-2">
+              &copy; {year} UNKNOWN CLUB. TODOS LOS DERECHOS RESERVADOS.
+            </span>
+          </div>
+          <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
+            STANCE &amp; STREETWEAR CULTURE
+          </span>
         </div>
       </div>
     </footer>
